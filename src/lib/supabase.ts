@@ -48,6 +48,26 @@ if ((url || anonKey) && !SUPABASE_CONFIGURED) {
 }
 
 /**
+ * Which sign-in methods the project has switched on — Supabase publishes this
+ * at /auth/v1/settings. Asked once per launch and kept; null when it could
+ * not be read (offline), so callers carry on rather than block on it.
+ */
+let authSettings: Promise<Record<string, boolean> | null> | null = null;
+export function enabledAuthProviders(): Promise<Record<string, boolean> | null> {
+  if (!SUPABASE_CONFIGURED) return Promise.resolve(null);
+  if (!authSettings) {
+    authSettings = fetch(`${url}/auth/v1/settings`, { headers: { apikey: anonKey } })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((body) => (body?.external as Record<string, boolean> | undefined) ?? null)
+      .catch(() => {
+        authSettings = null; // try again next time
+        return null;
+      });
+  }
+  return authSettings;
+}
+
+/**
  * Null until configured, so the app falls back to fixtures rather than crashing
  * on a missing key. `api.ts` branches on `SUPABASE_CONFIGURED`, never on this.
  */

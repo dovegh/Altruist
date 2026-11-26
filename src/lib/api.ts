@@ -28,7 +28,7 @@ import { formatGhanaMobile, providerName, type MomoProvider } from './momo';
 import { getToken } from './session';
 import { readLocalFile } from './files';
 import { leaveAppFor } from './appLock';
-import { SUPABASE_CONFIGURED, db } from './supabase';
+import { SUPABASE_CONFIGURED, db, enabledAuthProviders } from './supabase';
 import { PRODUCTS, matches, type Product, type CatalogFilter, type SearchFilter } from './catalog';
 import { PROMOTIONS, advertisable, withArt, type Promotion } from './promotions';
 import { FIXTURE_PROFILE, firstName, type Profile, type ProfilePatch } from './profile';
@@ -1023,6 +1023,15 @@ export async function signInWithProvider(provider: OAuthProvider): Promise<Sessi
   if (!SUPABASE_CONFIGURED) {
     throw new DeclinedError('Provider sign-in is not set up yet.');
   }
+  // A provider that is switched off would open the browser onto Supabase's raw
+  // "provider is not enabled" JSON. Ask first and say it plainly instead.
+  const enabled = await enabledAuthProviders();
+  if (enabled && enabled[provider] === false) {
+    throw new DeclinedError(
+      `${provider === 'google' ? 'Google' : 'Apple'} sign-in isn't available yet. Continue with email instead.`,
+    );
+  }
+
   const redirectTo = authReturnUrl();
   const { data, error } = await db().auth.signInWithOAuth({
     provider,
