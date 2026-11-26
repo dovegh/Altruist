@@ -13,6 +13,18 @@
 --   0007_wellness.sql
 --   0008_harden_functions.sql
 --   0009_profile.sql
+--   0010_avatar_preset.sql
+--   0011_notification_preferences.sql
+--   0012_prescription_ids.sql
+--   0013_momo_wallets_and_address_pins.sql
+--   0014_avatar_default_fruit.sql
+--   0015_notify_via_senderkit.sql
+--   0016_twilio_sms.sql
+--   0017_prescription_user_state.sql
+--   0018_partner_portal.sql
+--   0019_lock_route_trigger.sql
+--   0020_fulfilment.sql
+--   0021_portal_pages.sql
 -- =============================================================================
 
 
@@ -1657,7 +1669,7 @@ begin
      or (tg_table_name = 'orders' and new.status::text in ('PACKING', 'DISPATCHED', 'DELIVERED', 'CANCELLED'))
   then
     perform net.http_post(
-      url := 'https://dvfigvailbkngmsciabz.supabase.co/functions/v1/notify',
+      url := 'https://bsvljkjchdcycqxyelqe.supabase.co/functions/v1/notify',
       headers := jsonb_build_object(
         'Content-Type', 'application/json',
         'x-webhook-secret', public.notify_webhook_secret()

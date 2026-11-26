@@ -55,7 +55,7 @@ begin
      or (tg_table_name = 'orders' and new.status::text in ('PACKING', 'DISPATCHED', 'DELIVERED', 'CANCELLED'))
   then
     perform net.http_post(
-      url := 'https://dvfigvailbkngmsciabz.supabase.co/functions/v1/notify',
+      url := 'https://bsvljkjchdcycqxyelqe.supabase.co/functions/v1/notify',
       headers := jsonb_build_object(
         'Content-Type', 'application/json',
         'x-webhook-secret', public.notify_webhook_secret()
